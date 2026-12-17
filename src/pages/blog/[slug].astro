@@ -1,5 +1,6 @@
 ---
 import { getCollection, render } from "astro:content";
+import { existsSync } from "node:fs";
 import Base from "../../layouts/Base.astro";
 import PostCard from "../../components/PostCard.astro";
 import { BOT_URL, SITE_URL, TRIAL, STATS, fmt, fmtDate, isPublished } from "../../data/site";
@@ -35,7 +36,7 @@ const schema: object[] = [{
   dateModified: (d.updated ?? d.date).toISOString(),
   inLanguage: "ru",
   mainEntityOfPage: url,
-  image: `${SITE_URL}/og.png`,
+  image: `${SITE_URL}${existsSync(`public/covers/${post.id}.png`) ? `/covers/${post.id}.png` : "/og.png"}`,
   keywords: [d.keyword, ...d.tags].filter(Boolean).join(", "),
   wordCount: words,
   author: { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Редакция ClientRadar" },
@@ -45,12 +46,14 @@ if (d.faq.length) {
   schema.push({ "@type": "FAQPage", mainEntity: d.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
 }
 const toc = headings.filter((h) => h.depth === 2);
+const cover = existsSync(`public/covers/${post.id}.png`) ? `/covers/${post.id}.png` : "/og.png";
 ---
 <Base
   title={d.title}
   description={d.description}
   path={`/blog/${post.id}/`}
   ogType="article"
+  ogImage={cover}
   schema={schema}
   published={d.date}
   modified={d.updated ?? d.date}
