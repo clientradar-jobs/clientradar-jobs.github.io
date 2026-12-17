@@ -21,9 +21,10 @@ export const STATS = stats as {
   recent: Record<string, { title: string; salary: string | null; date: string }[]>;
 };
 
-/** Статьи с датой в будущем не публикуются — так работает очередь ежедневных статей. */
+/** Статьи с датой в будущем не публикуются — так работает очередь ежедневных статей.
+ *  PREVIEW_ALL=1 npm run build — собрать вместе с очередью, только для проверки. */
 export const isPublished = (p: { data: { date: Date; draft: boolean } }) =>
-  !p.data.draft && p.data.date.getTime() <= Date.now();
+  !p.data.draft && (process.env.PREVIEW_ALL === "1" || p.data.date.getTime() <= Date.now());
 
 export const fmt = (n: number) => n.toLocaleString("ru-RU");
 export const fmtDate = (d: Date) =>
