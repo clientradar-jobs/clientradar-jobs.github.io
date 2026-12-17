@@ -1,0 +1,125 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import VacancyMarquee from "../../components/VacancyMarquee.astro";
+import Faq from "../../components/Faq.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import PostCard from "../../components/PostCard.astro";
+import { NICHES, type Niche } from "../../data/niches";
+import { BOT_URL, STATS, TRIAL, fmt, isPublished } from "../../data/site";
+
+export function getStaticPaths() {
+  return NICHES.map((n) => ({ params: { niche: n.url }, props: { n } }));
+}
+const { n } = Astro.props as { n: Niche };
+const count = STATS.perNiche30[n.db] ?? 0;
+const perDay = Math.max(1, Math.round(count / 30));
+const recent = STATS.recent[n.db] ?? [];
+const posts = (await getCollection("blog", isPublished)).filter((p) => p.data.niche === n.url).slice(0, 3);
+const others = NICHES.filter((x) => x.url !== n.url);
+const title = `Вакансии ${n.who} удалённо: заказы в Telegram`;
+const desc = `${fmt(count)} заказов «${n.name}» за 30 дней из Telegram-чатов. ClientRadar присылает свежие вакансии ${n.who} в бота с контактом заказчика. 48 часов бесплатно.`;
+
+const faq = [
+  { q: `Где найти заказы для ${n.who}?`, a: `Больше всего заказов по нише «${n.name}» публикуют в Telegram-чатах и каналах с вакансиями: за последние 30 дней ClientRadar нашёл там ${fmt(count)} объявлений, в среднем ${perDay} в день. Также заказы есть на биржах фриланса и hh.ru, но там выше конкуренция и есть комиссия.` },
+  { q: `Сколько платят на фрилансе в нише «${n.name}»?`, a: `Ориентир по объявлениям: ${n.budget}. Бюджет сильно зависит от опыта, портфолио и формата — разовый заказ или постоянная работа.` },
+  { q: `Как быстро получить первый заказ?`, a: n.tips.join(" ") },
+  { q: `Как получать вакансии ${n.who} автоматически?`, a: `Откройте бота <a href="${BOT_URL}">@clientradar_jobs_bot</a>, выберите нишу «${n.name}» — новые заказы будут приходить в Telegram сразу после публикации. ${TRIAL}.` },
+];
+const schema = [
+  { "@type": "CollectionPage", name: title, description: desc, inLanguage: "ru", about: n.name },
+  { "@type": "FAQPage", mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.replace(/<[^>]+>/g, "") } })) },
+];
+---
+<Base title={title} description={desc} path={`/vacancies/${n.url}/`} schema={schema}
+  crumbs={[{ name: "Ниши", path: "/niches/" }, { name: n.name, path: `/vacancies/${n.url}/` }]}>
+  <section class="nh">
+    <div class="glow" aria-hidden="true"></div>
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a> / <a href="/niches/">Ниши</a> / {n.name}</nav>
+      <span class="eyebrow" style="margin-top:28px">{n.icon} {n.name}</span>
+      <h1>Вакансии {n.who} удалённо — <span class="y">свежие заказы из Telegram</span></h1>
+      <p class="lead">{n.short} ClientRadar собирает такие заказы из {STATS.sources}+ Telegram-чатов и присылает в бота сразу после публикации — с бюджетом и контактом заказчика.</p>
+      <div class="kpis">
+        <div><b>{fmt(count)}</b><span>заказов за 30 дней</span></div>
+        <div><b>~{perDay}</b><span>новых в день</span></div>
+        <div><b>{STATS.contactShare}%</b><span>с контактом</span></div>
+      </div>
+      <div class="cta">
+        <a class="btn btn-y btn-lg" href={BOT_URL} rel="noopener">Получать заказы «{n.name}» <span class="arrow">→</span></a>
+      </div>
+      <p class="note">{TRIAL}</p>
+    </div>
+  </section>
+
+  {recent.length > 0 && (
+    <section class="block" style="padding-top:24px">
+      <div class="wrap"><h2 class="h2" style="font-size:28px;margin-bottom:24px">Кого ищут прямо сейчас</h2></div>
+      <VacancyMarquee only={n.db} />
+      <div class="wrap">
+        <ul class="recent">
+          {recent.map((v) => <li><span>Ищут: {v.title}</span><span class="y">{v.salary ?? "бюджет по договорённости"}</span><time datetime={v.date}>{new Date(v.date).toLocaleDateString("ru-RU", { day: "numeric", month: "short" })}</time></li>)}
+        </ul>
+        <p class="hint">Реальные заказы из Telegram-чатов, обновлено {new Date(STATS.updated).toLocaleDateString("ru-RU")}. Контакты заказчиков — в боте.</p>
+      </div>
+    </section>
+  )}
+
+  <section class="block">
+    <div class="wrap two">
+      <div class="card spot reveal">
+        <h2>Типичные задачи</h2>
+        <ul class="ul">{n.tasks.map((t) => <li>{t}</li>)}</ul>
+        <p style="margin-top:16px"><b style="color:var(--ink)">Бюджеты:</b> {n.budget}.</p>
+      </div>
+      <div class="card spot reveal">
+        <h2>Как получить заказ первым</h2>
+        <ol class="ul">{n.tips.map((t) => <li>{t}</li>)}</ol>
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="block" style="padding-top:0">
+      <div class="wrap"><h2 class="h2" style="font-size:28px;margin-bottom:24px">Статьи по теме</h2>
+        <div class="posts">{posts.map((p) => <PostCard post={p} />)}</div></div>
+    </section>
+  )}
+
+  <Faq items={faq} title={`Вопросы о работе: ${n.name}`} />
+
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <h2 class="h2" style="font-size:28px;margin-bottom:20px">Другие ниши</h2>
+      <div class="others">{others.map((o) => <a href={`/vacancies/${o.url}/`}>{o.icon} {o.name}</a>)}</div>
+    </div>
+  </section>
+  <FinalCta title={`Заказы «${n.name}» — сразу в Telegram`} />
+</Base>
+
+<style>
+  .nh { position: relative; overflow: hidden; padding-bottom: 40px; }
+  .glow { position: absolute; right: -200px; top: -200px; width: 700px; height: 600px; background: radial-gradient(closest-side, rgba(255,212,0,.12), transparent); pointer-events: none; }
+  h1 { margin-top: 18px; font-size: clamp(32px, 5vw, 60px); line-height: 1.05; letter-spacing: -0.045em; font-weight: 800; max-width: 20ch; }
+  .lead { margin-top: 20px; color: var(--muted); font-size: 18px; max-width: 62ch; }
+  .kpis { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 28px; }
+  .kpis div { border: 1px solid var(--line); border-radius: 16px; padding: 14px 18px; background: var(--card); display: flex; flex-direction: column; }
+  .kpis b { font-size: 26px; color: var(--y); letter-spacing: -0.04em; }
+  .kpis span { color: var(--muted); font-size: 13px; }
+  .cta { margin-top: 28px; }
+  .note { margin-top: 12px; color: var(--dim); font-size: 14px; }
+  .recent { list-style: none; margin-top: 28px; border: 1px solid var(--line); border-radius: 18px; overflow: hidden; }
+  .recent li { display: grid; grid-template-columns: 1fr auto 70px; gap: 16px; padding: 14px 18px; font-size: 15px; }
+  .recent li + li { border-top: 1px solid var(--line); }
+  .recent time { color: var(--dim); text-align: right; font-size: 13px; }
+  .hint { color: var(--dim); font-size: 13px; margin-top: 10px; }
+  .two { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  .two h2 { font-size: 22px; letter-spacing: -0.02em; margin-bottom: 14px; }
+  .ul { padding-left: 1.2em; color: var(--muted); display: grid; gap: 10px; font-size: 15.5px; }
+  .ul li::marker { color: var(--y); }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .others { display: flex; flex-wrap: wrap; gap: 8px; }
+  .others a { text-decoration: none; font-size: 14px; padding: 8px 14px; border-radius: 999px; border: 1px solid var(--line-2); color: var(--muted); }
+  .others a:hover { color: var(--ink); border-color: rgba(255,212,0,.4); }
+  @media (max-width: 900px) { .two, .posts { grid-template-columns: 1fr; } .recent li { grid-template-columns: 1fr auto; } .recent time { display: none; } }
+</style>

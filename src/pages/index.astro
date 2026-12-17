@@ -1,0 +1,243 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../layouts/Base.astro";
+import Hero from "../components/Hero.astro";
+import VacancyMarquee from "../components/VacancyMarquee.astro";
+import Faq from "../components/Faq.astro";
+import FinalCta from "../components/FinalCta.astro";
+import PostCard from "../components/PostCard.astro";
+import { BOT_URL, PLANS, STATS, SITE_URL, TRIAL, fmt, isPublished } from "../data/site";
+import { NICHES } from "../data/niches";
+
+const posts = (await getCollection("blog", isPublished)).sort((a, b) => +b.data.date - +a.data.date).slice(0, 3);
+
+const faq = [
+  { q: "Что такое ClientRadar?", a: `ClientRadar — Telegram-бот для фрилансеров. Он круглосуточно отслеживает ${STATS.sources}+ Telegram-чатов и каналов с вакансиями, отбирает заказы по выбранным нишам и присылает их карточкой с контактом заказчика.` },
+  { q: "Где искать заказы на фрилансе в 2026 году?", a: `Основные места — биржи (Kwork, FL.ru, Хабр Фриланс), hh.ru для удалённой работы и Telegram-чаты с вакансиями. В Telegram заказов больше всего и они без комиссии, но их публикуют в сотнях чатов. ClientRadar собирает их в одну ленту: в среднем ${fmt(STATS.perDay)} новых вакансий в день.` },
+  { q: "Можно ли найти удалённую работу без опыта?", a: `Да. Проще всего стартовать в нишах «Ассистент», «Reels и сторис», «UGC», «Тех. специалисты» и «Авито и маркетплейсы» — там много небольших заказов и ценят скорость отклика. Подробно — в статье <a href="/blog/">блога</a>.` },
+  { q: "Что входит в бесплатный период?", a: `${TRIAL}. Это полный доступ: выбираете ниши и получаете все свежие вакансии, как на платном тарифе.` },
+  { q: "Сколько стоит подписка?", a: `2 недели — 150 ⭐, 1 месяц — 250 ⭐, 3 месяца — 600 ⭐. Оплата внутри Telegram.` },
+  { q: "Есть ли контакт заказчика?", a: `Да, у ${STATS.contactShare}% вакансий в карточке есть Telegram-контакт автора объявления. Можно написать сразу, не ища заказчика вручную.` },
+  { q: "Чем ClientRadar лучше бирж фриланса?", a: "На биржах заказчик видит десятки откликов, а платформа берёт комиссию. В Telegram заказчики пишут напрямую, без комиссии, и выигрывает тот, кто откликнулся первым. ClientRadar присылает заказ, как только он появился в чате." },
+  { q: "Какие ниши есть в боте?", a: `${STATS.niches} ниши: ${NICHES.map((n) => n.name).join(", ")}. Можно выбрать несколько.` },
+];
+
+const schema = [
+  {
+    "@type": "SoftwareApplication",
+    name: "ClientRadar",
+    applicationCategory: "BusinessApplication",
+    operatingSystem: "Telegram",
+    url: BOT_URL,
+    inLanguage: "ru",
+    description: "Telegram-бот, который присылает фрилансерам свежие вакансии и заказы из Telegram-чатов с контактом заказчика.",
+    offers: PLANS.map((p) => ({ "@type": "Offer", name: p.label, price: p.stars, priceCurrency: "XTR" })),
+  },
+  {
+    "@type": "FAQPage",
+    mainEntity: faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a.replace(/<[^>]+>/g, "") } })),
+  },
+];
+---
+<Base
+  title="ClientRadar — заказы для фрилансеров из Telegram с контактом заказчика"
+  description={`Ищете работу на фрилансе? ClientRadar собирает свежие заказы из ${STATS.sources}+ Telegram-чатов по ${STATS.niches} нишам и присылает в бота с контактом заказчика. ${TRIAL}.`}
+  path="/"
+  schema={schema}
+>
+  <Hero />
+
+  <section class="strip" aria-label="Последние заказы">
+    <VacancyMarquee />
+    <p class="strip-note">Реальные заказы из чатов за последние дни · контакты — только в боте</p>
+  </section>
+
+  <section class="block" id="stats">
+    <div class="wrap">
+      <div class="stats reveal">
+        <div><b data-count={STATS.vacancies30}>{fmt(STATS.vacancies30)}</b><em>вакансий за 30 дней</em></div>
+        <div><b data-count={STATS.sources}>{STATS.sources}</b><em>Telegram-чатов и каналов</em></div>
+        <div><b><span data-count={STATS.contactShare}>{STATS.contactShare}</span>%</b><em>с контактом заказчика</em></div>
+        <div><b data-count={STATS.niches}>{STATS.niches}</b><em>ниши для фрилансеров</em></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="how">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="eyebrow">Как это работает</span>
+        <h2 class="h2">Три шага от ниши до сообщения заказчику</h2>
+      </div>
+      <ol class="steps">
+        <li class="card spot reveal"><span class="num">01</span><h3>Выбираете ниши</h3><p>Монтаж, дизайн, SMM, тексты, AI, ассистент — любые из {STATS.niches}. Можно несколько сразу.</p></li>
+        <li class="card spot reveal"><span class="num">02</span><h3>Радар ищет за вас</h3><p>Парсер круглосуточно читает {STATS.sources}+ чатов, убирает спам, рекламу курсов и резюме и оставляет только заказы.</p></li>
+        <li class="card spot reveal"><span class="num">03</span><h3>Пишете первым</h3><p>Заказ приходит в бота карточкой: задача, бюджет и контакт. Откликаетесь, пока остальные ещё листают чаты.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <section class="block" id="benefits">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="eyebrow">Что вы получаете</span>
+        <h2 class="h2">Только нужные заказы. Без спама и комиссии.</h2>
+      </div>
+      <div class="bento">
+        <article class="card spot b1 reveal">
+          <h3>Скорость решает всё</h3>
+          <p>В Telegram заказчик выбирает из первых 5–10 откликов. Бот присылает вакансию через минуты после публикации, а не когда вы случайно откроете чат.</p>
+          <div class="ping-card" aria-hidden="true">
+            <div class="pc-top"><span class="pc-dot"></span>ClientRadar · сейчас</div>
+            <div class="pc-title">🎬 Ищут монтажёра Reels</div>
+            <div class="pc-row"><span>Бюджет: 1 500 ₽ за ролик</span><span class="y">Написать →</span></div>
+          </div>
+        </article>
+        <article class="card spot b2 reveal"><h3>Прямой контакт</h3><p>У {STATS.contactShare}% заказов есть Telegram автора. Ни посредников, ни комиссии биржи.</p><div class="big y">@</div></article>
+        <article class="card spot b3 reveal"><h3>Фильтр от мусора</h3><p>Резюме, реклама курсов, «работа в интернете 5000 в день» — отсекаются автоматически.</p><div class="big">✕</div></article>
+        <article class="card spot b4 reveal">
+          <h3>{STATS.niches} ниши — выбираете свои</h3>
+          <p>Получаете только своё направление, а не общий поток всего подряд.</p>
+          <div class="mini-chips">{NICHES.slice(0, 10).map((n) => <span>{n.icon} {n.name}</span>)}</div>
+        </article>
+        <article class="card spot b5 reveal"><h3>Без опыта — можно</h3><p>Много небольших заказов для старта: ассистенты, UGC, Reels, техспецы.</p><a class="y" href="/blog/" style="font-size:14px">Советы новичкам →</a></article>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="compare">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="eyebrow">Сравнение</span>
+        <h2 class="h2">Где искать заказы на фрилансе</h2>
+        <p class="sub">Коротко: биржи дают безопасную сделку, но берут комиссию. Telegram-чаты дают больше заказов без посредников, но их долго мониторить вручную. ClientRadar снимает этот минус.</p>
+      </div>
+      <div class="table-wrap reveal">
+        <table class="cmp">
+          <thead><tr><th></th><th>Биржи фриланса</th><th>Telegram вручную</th><th class="hl">ClientRadar</th></tr></thead>
+          <tbody>
+            <tr><td>Комиссия с заказа</td><td>5–20%</td><td>0%</td><td class="hl">0%</td></tr>
+            <tr><td>Количество заказов</td><td>Средне</td><td>Много, но разбросаны по сотням чатов</td><td class="hl">{fmt(STATS.perDay)} в день в одной ленте</td></tr>
+            <tr><td>Конкуренция за заказ</td><td>Десятки откликов</td><td>Высокая для тех, кто опоздал</td><td class="hl">Вы среди первых</td></tr>
+            <tr><td>Время на поиск</td><td>30–60 мин в день</td><td>1–2 часа в день</td><td class="hl">0 — заказы приходят сами</td></tr>
+            <tr><td>Фильтр по нише</td><td>Есть</td><td>Нет</td><td class="hl">{STATS.niches} ниши</td></tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="niches">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="eyebrow">Ниши</span>
+        <h2 class="h2">Вакансии по {STATS.niches} направлениям</h2>
+        <p class="sub">Сколько заказов в каждой нише нашёл радар за последние 30 дней.</p>
+      </div>
+      <ul class="niche-grid">
+        {NICHES.map((n) => (
+          <li><a class="niche spot" href={`/vacancies/${n.url}/`}>
+            <span class="ni">{n.icon}</span>
+            <span class="nn">{n.name}</span>
+            <span class="nc">{fmt(STATS.perNiche30[n.db] ?? 0)} за месяц</span>
+          </a></li>
+        ))}
+      </ul>
+    </div>
+  </section>
+
+  <section class="block" id="plans">
+    <div class="wrap">
+      <div class="head-center">
+        <span class="eyebrow">Тарифы</span>
+        <h2 class="h2">Начните бесплатно</h2>
+        <p class="sub">{TRIAL}. Дальше — один из тарифов, оплата звёздами внутри Telegram.</p>
+      </div>
+      <div class="plans">
+        {PLANS.map((p) => (
+          <article class={`card plan reveal ${p.featured ? "feat" : ""}`}>
+            {p.featured && <span class="badge">Выбор большинства</span>}
+            <h3>{p.label}</h3>
+            <div class="price">{p.stars} <span>⭐</span></div>
+            <p>Telegram Stars</p>
+            <ul class="pl">
+              <li>Все {STATS.niches} ниши</li><li>Контакты заказчиков</li><li>Заказы в реальном времени</li>
+            </ul>
+            <a class={`btn ${p.featured ? "btn-y" : "btn-ghost"}`} href={BOT_URL} rel="noopener">Попробовать бесплатно</a>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  {posts.length > 0 && (
+    <section class="block" id="blog">
+      <div class="wrap">
+        <div class="head-center">
+          <span class="eyebrow">Блог</span>
+          <h2 class="h2">Как находить заказы и расти на фрилансе</h2>
+        </div>
+        <div class="posts">{posts.map((p) => <PostCard post={p} />)}</div>
+        <p style="text-align:center;margin-top:28px"><a class="btn btn-ghost" href="/blog/">Все статьи →</a></p>
+      </div>
+    </section>
+  )}
+
+  <Faq items={faq} title="Вопросы о поиске заказов и ClientRadar" sub="Коротко о том, где искать работу на фрилансе и как устроен сервис." />
+  <FinalCta />
+</Base>
+
+<style>
+  .strip { padding: 8px 0 0; }
+  .strip-note { text-align: center; color: var(--dim); font-size: 13px; margin-top: 14px; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); border: 1px solid var(--line); border-radius: 24px; background: var(--card); }
+  .stats > div { padding: 30px 24px; display: flex; flex-direction: column; gap: 6px; }
+  .stats > div + div { border-left: 1px solid var(--line); }
+  .stats b { font-size: clamp(32px, 4vw, 48px); letter-spacing: -0.05em; font-weight: 800; color: var(--y); }
+  .stats em { font-style: normal; color: var(--muted); font-size: 15px; }
+  .steps { list-style: none; display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  .num { display: inline-block; font-size: 13px; font-weight: 800; letter-spacing: .14em; color: var(--y); margin-bottom: 18px; }
+  .bento { display: grid; grid-template-columns: repeat(3, 1fr); grid-auto-rows: minmax(200px, auto); gap: 16px; }
+  .b1 { grid-column: span 2; grid-row: span 2; display: flex; flex-direction: column; }
+  .b4 { grid-column: span 2; }
+  .big { font-size: 64px; font-weight: 800; line-height: 1; margin-top: 18px; opacity: .9; }
+  .ping-card { margin-top: auto; align-self: flex-start; width: min(420px, 100%); border-radius: 18px; padding: 16px 18px; background: #15151b; border: 1px solid var(--line-2); box-shadow: 0 30px 60px -20px rgba(0,0,0,.7), 0 0 0 1px rgba(255,212,0,.08); animation: float 5s ease-in-out infinite; }
+  @keyframes float { 50% { transform: translateY(-8px); } }
+  .pc-top { display: flex; align-items: center; gap: 8px; font-size: 12px; color: var(--muted); }
+  .pc-dot { width: 8px; height: 8px; border-radius: 50%; background: var(--y); }
+  .pc-title { font-weight: 700; margin: 10px 0 8px; font-size: 17px; }
+  .pc-row { display: flex; justify-content: space-between; font-size: 14px; color: var(--muted); }
+  .mini-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 18px; }
+  .mini-chips span { font-size: 13px; padding: 6px 10px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03); }
+  .table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 20px; }
+  .cmp { width: 100%; border-collapse: collapse; min-width: 640px; font-size: 15px; }
+  .cmp th, .cmp td { padding: 16px 18px; text-align: left; border-bottom: 1px solid var(--line); }
+  .cmp tr:last-child td { border-bottom: 0; }
+  .cmp td:first-child { color: var(--muted); }
+  .cmp .hl { background: rgba(255,212,0,.06); color: var(--ink); font-weight: 650; }
+  .cmp th.hl { color: var(--y); }
+  .niche-grid { list-style: none; display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+  .niche { position: relative; overflow: hidden; display: grid; grid-template-columns: auto 1fr; grid-template-rows: auto auto; column-gap: 12px; align-items: center; text-decoration: none; padding: 16px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); transition: border-color .2s, transform .2s; }
+  .niche:hover { border-color: rgba(255,212,0,.35); transform: translateY(-2px); }
+  .ni { grid-row: span 2; font-size: 24px; }
+  .nn { font-weight: 650; font-size: 15px; }
+  .nc { color: var(--dim); font-size: 13px; }
+  .plans { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; align-items: stretch; }
+  .plan { display: flex; flex-direction: column; padding: 30px 26px; }
+  .plan.feat { border-color: rgba(255,212,0,.5); background: linear-gradient(180deg, rgba(255,212,0,.07), transparent 60%), var(--card); box-shadow: 0 30px 80px -30px rgba(255,212,0,.25); }
+  .badge { position: absolute; top: 18px; right: 18px; background: var(--y); color: var(--y-ink); font-size: 11px; font-weight: 800; padding: 5px 10px; border-radius: 999px; }
+  .price { font-size: 46px; font-weight: 800; letter-spacing: -0.05em; margin-top: 8px; }
+  .price span { font-size: 30px; }
+  .pl { list-style: none; margin: 20px 0 26px; display: grid; gap: 10px; color: var(--muted); font-size: 15px; }
+  .pl li::before { content: "✓"; color: var(--y); margin-right: 10px; font-weight: 800; }
+  .plan .btn { margin-top: auto; }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+  @media (max-width: 900px) {
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats > div:nth-child(3) { border-left: 0; }
+    .stats > div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .steps, .plans, .posts { grid-template-columns: 1fr; }
+    .bento { grid-template-columns: 1fr; }
+    .b1, .b4 { grid-column: auto; grid-row: auto; }
+  }
+</style>

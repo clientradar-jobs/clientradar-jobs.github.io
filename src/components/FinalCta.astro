@@ -1,0 +1,31 @@
+---
+import { BOT_URL, TRIAL } from "../data/site";
+interface Props { title?: string; text?: string }
+const { title = "Хватит листать чаты в поисках заказов", text = "Откройте бота, выберите ниши — первые заказы придут уже сегодня." } = Astro.props;
+---
+<section class="block">
+  <div class="wrap">
+    <div class="final reveal">
+      <div class="beam" aria-hidden="true"></div>
+      <h2 class="h2">{title}</h2>
+      <p class="sub">{text}</p>
+      <a class="btn btn-y btn-lg" href={BOT_URL} rel="noopener">Открыть ClientRadar в Telegram <span class="arrow">→</span></a>
+      <p class="fine">{TRIAL}</p>
+    </div>
+  </div>
+</section>
+<style>
+  .final { position: relative; overflow: hidden; isolation: isolate; text-align: center; display: flex; flex-direction: column; align-items: center; padding: 72px 24px; border-radius: 28px; border: 1px solid rgba(255,212,0,.22);
+    background: radial-gradient(600px 260px at 50% 0%, rgba(255,212,0,.14), transparent 70%), var(--bg-2); }
+  .final .h2 { margin: 0 auto; }
+  .final .sub { margin: 14px auto 30px; }
+  .fine { margin-top: 14px; color: var(--dim); font-size: 14px; }
+  /* бегущий луч по рамке */
+  .beam { position: absolute; inset: -1px; border-radius: inherit; padding: 1px; z-index: -1;
+    background: conic-gradient(from var(--a, 0deg), transparent 0 80%, var(--y) 90%, transparent 100%);
+    -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0); -webkit-mask-composite: xor; mask-composite: exclude;
+    animation: beam 5s linear infinite; }
+  @property --a { syntax: "<angle>"; initial-value: 0deg; inherits: false; }
+  @keyframes beam { to { --a: 360deg; } }
+  @media (max-width: 640px) { .final .btn { width: 100%; white-space: normal; text-align: center; } }
+</style>

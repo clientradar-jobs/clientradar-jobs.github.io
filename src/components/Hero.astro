@@ -1,0 +1,80 @@
+---
+import { BOT_URL, STATS, fmt, TRIAL } from "../data/site";
+const words = ["монтажёрам", "дизайнерам", "SMM-щикам", "копирайтерам", "ассистентам", "таргетологам", "AI-креаторам"];
+---
+<section class="hero">
+  <div class="hero-bg" aria-hidden="true">
+    <div class="grid"></div>
+    <div class="radar"><span class="sweep"></span><i style="--d:0s;left:62%;top:30%"></i><i style="--d:1.2s;left:30%;top:58%"></i><i style="--d:2.4s;left:74%;top:66%"></i><i style="--d:3.1s;left:42%;top:24%"></i></div>
+    <div class="glow"></div>
+  </div>
+  <div class="wrap hero-inner">
+    <a class="pill intro" href="/blog/">
+      <span class="dot"></span> {fmt(STATS.perDay)} новых заказов в день · обновлено {new Date(STATS.updated).toLocaleDateString("ru-RU", { day: "numeric", month: "long" })}
+    </a>
+    <h1 class="intro">
+      Фриланс-заказы из Telegram<br />
+      <span class="rot" aria-hidden="true"><span class="rot-track">{[...words, words[0]].map((w) => <span data-w={w}></span>)}</span></span>
+      <span class="sr">для фрилансеров</span>
+      <span class="h1-tail">— с контактом заказчика</span>
+    </h1>
+    <p class="lead intro">
+      ClientRadar следит за {STATS.sources}+ Telegram-чатами и каналами с вакансиями, отбирает заказы по вашей нише и присылает их в бота. Не нужно листать чаты — вы сразу пишете заказчику.
+    </p>
+    <div class="cta intro">
+      <a class="btn btn-y btn-lg" href={BOT_URL} rel="noopener">Получать заказы бесплатно <span class="arrow">→</span></a>
+      <a class="btn btn-ghost" href="#how">Как это работает</a>
+    </div>
+    <p class="note intro">{TRIAL} · {STATS.niches} ниши · оплата звёздами Telegram</p>
+  </div>
+</section>
+
+<style>
+  .hero { position: relative; padding: 96px 0 72px; overflow: hidden; isolation: isolate; }
+  .hero-bg { position: absolute; inset: 0; z-index: -1; }
+  .grid {
+    position: absolute; inset: -1px;
+    background-image: linear-gradient(rgba(255,255,255,.05) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,.05) 1px, transparent 1px);
+    background-size: 56px 56px;
+    mask-image: radial-gradient(ellipse 70% 60% at 50% 35%, #000 30%, transparent 75%);
+    animation: pan 30s linear infinite;
+  }
+  @keyframes pan { to { background-position: 56px 56px; } }
+  .radar { position: absolute; width: 900px; height: 900px; left: 50%; top: -360px; transform: translateX(-50%); border-radius: 50%;
+    background: repeating-radial-gradient(circle, transparent 0 89px, rgba(255,212,0,.08) 90px 91px);
+    mask-image: radial-gradient(circle, #000 40%, transparent 70%); }
+  .sweep { position: absolute; inset: 0; border-radius: 50%; background: conic-gradient(from 0deg, rgba(255,212,0,.22), transparent 18%, transparent); animation: spin 6s linear infinite; }
+  @keyframes spin { to { transform: rotate(360deg); } }
+  .radar i { position: absolute; width: 8px; height: 8px; border-radius: 50%; background: var(--y); box-shadow: 0 0 16px 4px var(--y-glow); opacity: 0; animation: blip 6s var(--d) infinite; }
+  @keyframes blip { 0%, 100% { opacity: 0; transform: scale(.4); } 8% { opacity: 1; transform: scale(1); } 40% { opacity: 0; } }
+  .glow { position: absolute; left: 50%; top: 40%; width: 760px; height: 320px; transform: translate(-50%, -50%); background: radial-gradient(closest-side, rgba(255,212,0,.13), transparent); filter: blur(20px); }
+
+  .hero-inner { text-align: center; display: flex; flex-direction: column; align-items: center; }
+  .pill { display: inline-flex; align-items: center; gap: 10px; font-size: 14px; color: var(--muted); text-decoration: none; padding: 7px 14px; border-radius: 999px; border: 1px solid var(--line-2); background: rgba(255,255,255,.03); backdrop-filter: blur(6px); }
+  .pill:hover { color: var(--ink); }
+  .dot { width: 8px; height: 8px; border-radius: 50%; background: #3ddc84; box-shadow: 0 0 0 0 rgba(61,220,132,.6); animation: ping 2s infinite; }
+  @keyframes ping { 70% { box-shadow: 0 0 0 8px rgba(61,220,132,0); } 100% { box-shadow: 0 0 0 0 rgba(61,220,132,0); } }
+
+  h1 { margin-top: 26px; font-size: clamp(36px, 6.4vw, 76px); line-height: 1.03; letter-spacing: -0.05em; font-weight: 800; max-width: 16ch;
+    color: var(--ink); text-wrap: balance; }
+  .rot { display: inline-block; height: 1.08em; line-height: 1.08em; overflow: hidden; vertical-align: bottom; color: var(--y); text-shadow: 0 0 40px rgba(255,212,0,.35); }
+  .rot-track { display: flex; flex-direction: column; animation: rot 14s cubic-bezier(.7,0,.3,1) infinite; }
+  .rot-track span { display: block; height: 1.08em; line-height: 1.08em; white-space: nowrap; }
+  .rot-track span::before { content: attr(data-w); }
+  @keyframes rot {
+    0%, 12% { transform: translateY(0); } 14.3%, 26.3% { transform: translateY(-1.08em); } 28.6%, 40.6% { transform: translateY(-2.16em); }
+    42.9%, 54.9% { transform: translateY(-3.24em); } 57.2%, 69.2% { transform: translateY(-4.32em); } 71.5%, 83.5% { transform: translateY(-5.4em); }
+    85.8%, 97.8% { transform: translateY(-6.48em); } 100% { transform: translateY(-7.56em); }
+  }
+  .sr { position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px; overflow: hidden; clip: rect(0, 0, 0, 0); white-space: nowrap; border: 0; }
+  .h1-tail { display: block; font-size: .5em; letter-spacing: -0.035em; margin-top: .35em; }
+  .lead { margin-top: 24px; color: var(--muted); font-size: clamp(17px, 1.6vw, 20px); max-width: 58ch; }
+  .cta { display: flex; gap: 12px; margin-top: 34px; flex-wrap: wrap; justify-content: center; }
+  .note { margin-top: 16px; color: var(--dim); font-size: 14px; }
+  @media (max-width: 640px) {
+    .hero { padding: 56px 0 48px; }
+    .cta { flex-direction: column; width: 100%; }
+    .cta .btn { width: 100%; }
+    .radar { width: 600px; height: 600px; top: -240px; }
+  }
+</style>

@@ -1,0 +1,39 @@
+---
+import Base from "../../layouts/Base.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import { BOT_URL, STATS, TRIAL, fmt } from "../../data/site";
+const steps = [
+  { t: "Открываете бота", d: `Переходите в @clientradar_jobs_bot и нажимаете «Старт». ${TRIAL}.` },
+  { t: "Выбираете ниши", d: `Отмечаете одно или несколько из ${STATS.niches} направлений: видеомонтаж, дизайн, SMM, копирайтинг, AI, ассистент и другие.` },
+  { t: "Радар читает чаты", d: `Парсер круглосуточно следит за ${STATS.sources}+ публичными Telegram-чатами и каналами с вакансиями — в среднем ${fmt(STATS.perDay)} новых вакансий в день.` },
+  { t: "Фильтр отсекает мусор", d: "Резюме соискателей, реклама курсов, дубли одной вакансии из разных чатов и подозрительные «лёгкие заработки» не доходят до вас." },
+  { t: "Заказ приходит карточкой", d: `Задача, бюджет (если указан) и Telegram-контакт заказчика — он есть у ${STATS.contactShare}% вакансий. Пишете напрямую, без комиссии.` },
+];
+const schema = [{
+  "@type": "HowTo", name: "Как получать заказы для фрилансеров из Telegram через ClientRadar", inLanguage: "ru",
+  step: steps.map((s, i) => ({ "@type": "HowToStep", position: i + 1, name: s.t, text: s.d })),
+}];
+---
+<Base title="Как работает ClientRadar — поиск заказов в Telegram-чатах" description={`ClientRadar читает ${STATS.sources}+ Telegram-чатов с вакансиями, фильтрует заказы по ${STATS.niches} нишам и присылает их фрилансеру с контактом заказчика. Пять шагов.`}
+  path="/how-it-works/" schema={schema} crumbs={[{ name: "Как это работает", path: "/how-it-works/" }]}>
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a> / Как это работает</nav>
+      <h1 class="h2" style="margin-top:20px">Как ClientRadar находит заказы в Telegram</h1>
+      <p class="sub">Коротко: бот следит за сотнями чатов вместо вас и присылает только заказы вашей ниши — с контактом, сразу после публикации.</p>
+      <ol class="tl">
+        {steps.map((s, i) => <li class="reveal"><span class="n">{i + 1}</span><div><h2>{s.t}</h2><p>{s.d}</p></div></li>)}
+      </ol>
+      <p style="margin-top:36px"><a class="btn btn-y btn-lg" href={BOT_URL} rel="noopener">Открыть бота →</a></p>
+    </div>
+  </section>
+  <FinalCta />
+</Base>
+<style>
+  .tl { list-style: none; margin-top: 40px; display: grid; gap: 0; position: relative; max-width: 760px; }
+  .tl::before { content: ""; position: absolute; left: 21px; top: 10px; bottom: 10px; width: 2px; background: linear-gradient(var(--y), transparent); opacity: .4; }
+  .tl li { display: grid; grid-template-columns: 44px 1fr; gap: 20px; padding: 14px 0; }
+  .n { position: relative; width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; font-weight: 800; background: var(--bg); border: 1px solid rgba(255,212,0,.5); color: var(--y); box-shadow: 0 0 24px -4px var(--y-glow); }
+  .tl h2 { font-size: 20px; letter-spacing: -0.02em; margin-top: 8px; }
+  .tl p { color: var(--muted); margin-top: 6px; }
+</style>

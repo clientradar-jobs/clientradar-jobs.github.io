@@ -1,0 +1,38 @@
+---
+interface Props { items: { q: string; a: string }[]; title?: string; sub?: string; id?: string }
+const { items, title = "Частые вопросы", sub, id = "faq" } = Astro.props;
+---
+<section class="block" id={id}>
+  <div class="wrap faq-wrap">
+    <div class="faq-head">
+      <span class="eyebrow">FAQ</span>
+      <h2 class="h2">{title}</h2>
+      {sub && <p class="sub">{sub}</p>}
+    </div>
+    <div class="faq-list">
+      {items.map((it, i) => (
+        <details class="qa" open={i === 0}>
+          <summary>{it.q}<span class="pm" aria-hidden="true"></span></summary>
+          <div class="ans"><p set:html={it.a} /></div>
+        </details>
+      ))}
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq-wrap { display: grid; grid-template-columns: 1fr 1.5fr; gap: 48px; align-items: start; }
+  .faq-head { position: sticky; top: 100px; }
+  .faq-list { display: grid; gap: 10px; }
+  .qa { border: 1px solid var(--line); border-radius: 16px; background: var(--card); padding: 0 20px; transition: border-color .2s, background .2s; }
+  .qa[open] { border-color: rgba(255,212,0,.3); background: rgba(255,212,0,.03); }
+  summary { cursor: pointer; list-style: none; padding: 18px 0; font-weight: 650; font-size: 16px; display: flex; justify-content: space-between; gap: 16px; align-items: center; }
+  summary::-webkit-details-marker { display: none; }
+  .pm { position: relative; width: 14px; height: 14px; flex: none; }
+  .pm::before, .pm::after { content: ""; position: absolute; left: 0; top: 6px; width: 14px; height: 2px; background: var(--y); border-radius: 2px; transition: transform .25s; }
+  .pm::after { transform: rotate(90deg); }
+  .qa[open] .pm::after { transform: rotate(0); }
+  .ans { color: var(--muted); font-size: 15.5px; padding-bottom: 18px; line-height: 1.6; }
+  .ans :global(a) { color: var(--y); }
+  @media (max-width: 900px) { .faq-wrap { grid-template-columns: 1fr; gap: 24px; } .faq-head { position: static; } }
+</style>

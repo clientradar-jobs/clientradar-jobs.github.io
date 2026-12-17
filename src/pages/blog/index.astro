@@ -1,0 +1,40 @@
+---
+import { getCollection } from "astro:content";
+import Base from "../../layouts/Base.astro";
+import PostCard from "../../components/PostCard.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import { SITE_URL, isPublished } from "../../data/site";
+
+const posts = (await getCollection("blog", isPublished)).sort((a, b) => +b.data.date - +a.data.date);
+const schema = [{
+  "@type": "Blog",
+  "@id": `${SITE_URL}/blog/#blog`,
+  name: "Блог ClientRadar о фрилансе и удалённой работе",
+  url: `${SITE_URL}/blog/`,
+  inLanguage: "ru",
+  publisher: { "@id": `${SITE_URL}/#org` },
+  blogPost: posts.slice(0, 20).map((p) => ({ "@type": "BlogPosting", headline: p.data.title, url: `${SITE_URL}/blog/${p.id}/`, datePublished: p.data.date.toISOString() })),
+}];
+---
+<Base
+  title="Блог о фрилансе: как найти заказы и удалённую работу"
+  description="Практичные статьи для фрилансеров: где искать заказы, как найти первого клиента, удалённая работа без опыта, ставки и отклики. Новая статья каждый день."
+  path="/blog/"
+  schema={schema}
+  crumbs={[{ name: "Блог", path: "/blog/" }]}
+>
+  <section class="block bh">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a> / Блог</nav>
+      <h1 class="h2" style="margin-top:20px">Блог о фрилансе и удалённой работе</h1>
+      <p class="sub">Как находить заказы, откликаться так, чтобы отвечали, и зарабатывать на фрилансе стабильно. Новая статья каждый день.</p>
+      <div class="posts">{posts.map((p) => <PostCard post={p} />)}</div>
+    </div>
+  </section>
+  <FinalCta title="Заказы для фрилансеров — сразу в Telegram" />
+</Base>
+<style>
+  .bh { padding-top: 0; }
+  .posts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin-top: 40px; }
+  @media (max-width: 900px) { .posts { grid-template-columns: 1fr; } }
+</style>

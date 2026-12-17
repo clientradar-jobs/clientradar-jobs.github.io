@@ -1,0 +1,18 @@
+{
+  "name": "clientradar-site",
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview",
+    "stats": "python scripts/update_stats.py ../data/parser.db",
+    "new-post": "node scripts/new-post.mjs"
+  },
+  "type": "module",
+  "dependencies": {
+    "@astrojs/rss": "^4.0.20",
+    "@astrojs/sitemap": "^3.7.8",
+    "astro": "^7.5.2"
+  },
+  "private": true
+}

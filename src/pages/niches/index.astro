@@ -1,0 +1,48 @@
+---
+import Base from "../../layouts/Base.astro";
+import FinalCta from "../../components/FinalCta.astro";
+import { NICHES } from "../../data/niches";
+import { STATS, fmt } from "../../data/site";
+const sorted = [...NICHES].sort((a, b) => (STATS.perNiche30[b.db] ?? 0) - (STATS.perNiche30[a.db] ?? 0));
+const schema = [{ "@type": "ItemList", name: "Ниши фриланса в ClientRadar", itemListElement: sorted.map((n, i) => ({ "@type": "ListItem", position: i + 1, name: n.name, url: `https://clientradar-jobs.github.io/vacancies/${n.url}/` })) }];
+---
+<Base title={`Удалённая работа и фриланс по ${STATS.niches} нишам — вакансии в Telegram`}
+  description={`Вакансии для фрилансеров по ${STATS.niches} направлениям: видеомонтаж, дизайн, SMM, тексты, AI, ассистенты, маркетплейсы и другие. Сколько заказов в каждой нише за 30 дней.`}
+  path="/niches/" schema={schema} crumbs={[{ name: "Ниши", path: "/niches/" }]}>
+  <section class="block" style="padding-top:0">
+    <div class="wrap">
+      <nav class="crumbs" aria-label="Хлебные крошки"><a href="/">Главная</a> / Ниши</nav>
+      <h1 class="h2" style="margin-top:20px">Ниши фриланса: где больше всего заказов</h1>
+      <p class="sub">Рейтинг {STATS.niches} направлений по числу вакансий в Telegram-чатах за последние 30 дней (всего {fmt(STATS.vacancies30)} вакансий; одна вакансия может относиться к нескольким нишам).</p>
+      <ol class="rank">
+        {sorted.map((n, i) => {
+          const c = STATS.perNiche30[n.db] ?? 0;
+          const max = STATS.perNiche30[sorted[0].db] ?? 1;
+          return (
+            <li class="reveal">
+              <a href={`/vacancies/${n.url}/`}>
+                <span class="pos">{i + 1}</span>
+                <span class="nm">{n.icon} {n.name}<small>{n.short}</small></span>
+                <span class="bar"><i style={`width:${Math.max(4, (c / max) * 100)}%`}></i></span>
+                <span class="cnt">{fmt(c)}</span>
+              </a>
+            </li>
+          );
+        })}
+      </ol>
+    </div>
+  </section>
+  <FinalCta />
+</Base>
+<style>
+  .rank { list-style: none; margin-top: 36px; display: grid; gap: 8px; }
+  .rank a { display: grid; grid-template-columns: 36px minmax(0, 1.4fr) 1fr 70px; gap: 16px; align-items: center; padding: 14px 18px; border-radius: 16px; border: 1px solid var(--line); background: var(--card); text-decoration: none; transition: border-color .2s; }
+  .rank a:hover { border-color: rgba(255,212,0,.4); }
+  .pos { color: var(--dim); font-weight: 700; }
+  .nm { font-weight: 650; display: flex; flex-direction: column; }
+  .nm small { color: var(--dim); font-weight: 400; font-size: 13px; margin-top: 2px; }
+  .bar { height: 8px; border-radius: 99px; background: rgba(255,255,255,.05); overflow: hidden; }
+  .bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, rgba(255,212,0,.5), var(--y)); }
+  .cnt { text-align: right; font-weight: 750; color: var(--y); }
+  @media (max-width: 700px) { .rank a { grid-template-columns: 28px 1fr 56px; } .bar { display: none; } }
+</style>

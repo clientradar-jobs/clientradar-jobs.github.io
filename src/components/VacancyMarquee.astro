@@ -1,0 +1,56 @@
+---
+// Бегущая лента реальных заказов из парсера (без контактов и названий чатов).
+import { STATS } from "../data/site";
+import { nicheByDb } from "../data/niches";
+
+interface Props { only?: string; title?: string }
+const { only } = Astro.props;
+
+type Item = { title: string; salary: string | null; niche: string; icon: string };
+const items: Item[] = [];
+for (const [db, list] of Object.entries(STATS.recent)) {
+  if (only && db !== only) continue;
+  const n = nicheByDb[db];
+  if (!n) continue;
+  for (const v of list.slice(0, only ? 8 : 3)) items.push({ title: v.title, salary: v.salary, niche: n.name, icon: n.icon });
+}
+// перемешиваем детерминированно, чтобы ниши чередовались
+items.sort((a, b) => (a.title.length * 7 + a.niche.length) % 11 - (b.title.length * 7 + b.niche.length) % 11);
+const half = Math.ceil(items.length / 2);
+const rows = only ? [items] : [items.slice(0, half), items.slice(half)];
+---
+{items.length > 0 && (
+  <div class="mq" aria-label="Примеры последних заказов">
+    {rows.map((row, i) => (
+      <div class={`mq-row ${i % 2 ? "rev" : ""}`}>
+        <ul class="mq-track">
+          {[...row, ...row].map((v, k) => (
+            <li class="job" aria-hidden={k >= row.length ? "true" : undefined}>
+              <span class="job-n">{v.icon} {v.niche}</span>
+              <span class="job-t">Ищут: {v.title}</span>
+              <span class="job-f">
+                <span class="job-s">{v.salary ?? "бюджет по договорённости"}</span>
+                <span class="job-c">контакт в боте</span>
+              </span>
+            </li>
+          ))}
+        </ul>
+      </div>
+    ))}
+  </div>
+)}
+
+<style>
+  .mq { display: grid; gap: 14px; mask-image: linear-gradient(90deg, transparent, #000 8%, #000 92%, transparent); }
+  .mq-row { overflow: hidden; }
+  .mq-track { list-style: none; display: flex; gap: 14px; width: max-content; animation: mq 70s linear infinite; }
+  .rev .mq-track { animation-direction: reverse; animation-duration: 80s; }
+  .mq:hover .mq-track { animation-play-state: paused; }
+  @keyframes mq { to { transform: translateX(calc(-50% - 7px)); } }
+  .job { width: 280px; flex: none; display: flex; flex-direction: column; gap: 8px; padding: 16px 18px; border-radius: 16px; border: 1px solid var(--line); background: linear-gradient(180deg, rgba(255,255,255,.045), rgba(255,255,255,.015)); }
+  .job-n { font-size: 12px; color: var(--muted); }
+  .job-t { font-weight: 650; font-size: 15px; letter-spacing: -0.01em; line-height: 1.3; min-height: 2.6em; }
+  .job-f { display: flex; justify-content: space-between; gap: 8px; font-size: 12px; }
+  .job-s { color: var(--y); font-weight: 650; }
+  .job-c { color: #3ddc84; }
+</style>
