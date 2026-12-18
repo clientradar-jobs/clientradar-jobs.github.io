@@ -112,6 +112,10 @@ section.block { padding: 88px 0; position: relative; }
 .prose th { background: rgba(255,255,255,.04); color: var(--ink); }
 .prose code { background: rgba(255,255,255,.07); padding: 2px 6px; border-radius: 6px; font-size: .9em; }
 .prose hr { border: 0; border-top: 1px solid var(--line); margin: 2em 0; }
+.prose figure { margin: 1.8em 0; }
+.prose figure img { border-radius: 14px; border: 1px solid var(--line-2); margin: 0 auto; background: #fff; }
+.prose figure.narrow img { max-width: 420px; }
+.prose figcaption { color: var(--dim); font-size: 14px; line-height: 1.5; margin-top: 10px; text-align: center; }
 
 /* ---------- footer ---------- */
 .foot { border-top: 1px solid var(--line); margin-top: 40px; padding: 48px 0 40px; color: var(--muted); font-size: 14px; }
