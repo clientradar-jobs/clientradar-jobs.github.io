@@ -6,7 +6,7 @@
 делается обложка «живое фото + крупный крючок» (так в Дзене кликают лучше, чем
 фирменный текст на чёрном фоне):
   public/covers/<slug>.jpg  — 1200×630, картинка для соцсетей на сайте (с маленьким логотипом);
-  dzen/covers/<slug>.jpg    — 1280×720, обложка для Дзена (без логотипа: бренд в ленте режет клики).
+  public/covers/dzen/<slug>.jpg — 1280×720, обложка для Дзена (без логотипа: бренд в ленте режет клики).
 Без записи в covers.json — старая текстовая обложка (запасной вариант).
 
 Правила крючка (hook): 2–4 слова, не повторяет заголовок, лучше цифра из статьи.
@@ -23,7 +23,7 @@ ROOT = Path(__file__).resolve().parent.parent
 BLOG = ROOT / "src" / "content" / "blog"
 SRC = ROOT / "covers-src"
 OUT = ROOT / "public" / "covers"
-OUT_DZEN = ROOT / "dzen" / "covers"
+OUT_DZEN = ROOT / "public" / "covers" / "dzen"  # лежат на сайте: Дзен забирает обложку по ссылке
 LOGO = ROOT / "public" / "logo.png"
 FONT_B = "C:/Windows/Fonts/segoeuib.ttf"
 FONT_BB = "C:/Windows/Fonts/seguibl.ttf"  # Segoe UI Black, если есть
