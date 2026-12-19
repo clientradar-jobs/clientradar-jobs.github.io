@@ -1,0 +1,57 @@
+{
+ "_о_файле": "Обложки на живом фото. photo — <slug>.jpg в этой папке (Pexels, бесплатная лицензия, id для справки). hook — 2–4 слова крупно, НЕ повторяют заголовок. sub — одна строка мелко, только реальные цифры. side — где текст: left/right (на стороне, где нет лица).",
+ "gde-iskat-zakazy-na-frilanse": {
+  "pexels": 36713173,
+  "hook": "270 заказов в день",
+  "sub": "в Telegram-чатах, а не на биржах",
+  "side": "left"
+ },
+ "udalyonnaya-rabota-bez-opyta": {
+  "pexels": 36764548,
+  "hook": "Берут без опыта",
+  "sub": "ассистенты: 1 122 заказа за месяц",
+  "side": "left"
+ },
+ "udalennaya-rabota-na-domu-bez-vlozheniy": {
+  "pexels": 39219441,
+  "hook": "Просят оплату? Это развод",
+  "sub": "5 признаков мошенников",
+  "side": "right"
+ },
+ "birzhi-frilansa-dlya-novichkov": {
+  "pexels": 39910811,
+  "hook": "Kwork, FL.ru или Telegram?",
+  "sub": "что выбрать новичку",
+  "side": "left"
+ },
+ "kak-napisat-otklik-zakazchiku": {
+  "pexels": 36765706,
+  "hook": "Почему заказчик молчит",
+  "sub": "и как написать, чтобы ответил",
+  "side": "right"
+ },
+ "frilans-v-telegram-kanaly-i-chaty": {
+  "pexels": 7394482,
+  "hook": "Пик — в 11:00",
+  "sub": "13% заказов дня выходят за этот час",
+  "side": "right"
+ },
+ "frilans-dlya-nachinayushchih": {
+  "pexels": 39853390,
+  "hook": "План на 14 дней",
+  "sub": "от нуля до первого заказа",
+  "side": "left"
+ },
+ "skolko-zarabatyvayut-frilansery": {
+  "pexels": 4064848,
+  "hook": "15 000–120 000 ₽",
+  "sub": "медианы бюджетов по нишам",
+  "side": "left"
+ },
+ "udalennaya-rabota-kartochki-dlya-marketpleysov": {
+  "pexels": 36730125,
+  "hook": "300–3 000 ₽ за карточку",
+  "sub": "Wildberries и Ozon",
+  "side": "left"
+ }
+}

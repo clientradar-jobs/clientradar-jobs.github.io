@@ -36,7 +36,7 @@ const schema: object[] = [{
   dateModified: (d.updated ?? d.date).toISOString(),
   inLanguage: "ru",
   mainEntityOfPage: url,
-  image: `${SITE_URL}${existsSync(`public/covers/${post.id}.png`) ? `/covers/${post.id}.png` : "/og.png"}`,
+  image: `${SITE_URL}${coverPath(post.id)}`,
   keywords: [d.keyword, ...d.tags].filter(Boolean).join(", "),
   wordCount: words,
   author: { "@type": "Organization", "@id": `${SITE_URL}/#org`, name: "Редакция ClientRadar" },
@@ -45,8 +45,13 @@ const schema: object[] = [{
 if (d.faq.length) {
   schema.push({ "@type": "FAQPage", mainEntity: d.faq.map((f) => ({ "@type": "Question", name: f.q, acceptedAnswer: { "@type": "Answer", text: f.a } })) });
 }
+// обложка: фото-версия .jpg (make_covers.py), иначе старая .png, иначе общая
+function coverPath(id: string) {
+  for (const ext of ["jpg", "png"]) if (existsSync(`public/covers/${id}.${ext}`)) return `/covers/${id}.${ext}`;
+  return "/og.png";
+}
 const toc = headings.filter((h) => h.depth === 2);
-const cover = existsSync(`public/covers/${post.id}.png`) ? `/covers/${post.id}.png` : "/og.png";
+const cover = coverPath(post.id);
 ---
 <Base
   title={d.title}

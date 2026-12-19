@@ -27,6 +27,8 @@ def inline(t: str) -> str:
         if url == "/":
             return f'<a href="{BOT}">{text}</a>'
         if url.startswith("/"):
+            if text.rstrip().endswith("→"):
+                return ""  # «Вакансии ниши →» ведут на сайт — в Дзене не нужны
             return text  # внутренние страницы сайта в Дзене не нужны
         return f'<a href="{url}">{text}</a>'
 
@@ -88,7 +90,10 @@ def body_to_html(md: str) -> str:
                 items.append(re.sub(r"^\s*([-*]|\d+\.)\s+", "", lines[i]))
                 i += 1
             tag = "ol" if ordered else "ul"
-            out.append(f"<{tag}>" + "".join(f"<li>{inline(x)}</li>" for x in items) + f"</{tag}>")
+            lis = [inline(x) for x in items]
+            lis = [x for x in lis if re.sub(r"[\s·]", "", x)]
+            if lis:
+                out.append(f"<{tag}>" + "".join(f"<li>{x}</li>" for x in lis) + f"</{tag}>")
             continue
         if ln.startswith(">"):
             out.append(f"<blockquote>{inline(ln.lstrip('> '))}</blockquote>")
@@ -110,7 +115,46 @@ def parse_faq(front: str):
     return faq
 
 
+def split_long(p_html: str, limit: int = 320) -> str:
+    """Длинный абзац (> limit знаков без тегов) делим по предложениям: в Дзене читают с телефона."""
+    inner = p_html[3:-4]
+    if len(re.sub(r"<[^>]+>", "", inner)) <= limit or "<a " in inner and inner.count("<a ") > 1:
+        return p_html
+    sents = re.split(r"(?<=[.!?»])\s+(?=[А-ЯЁA-Z«])", inner)
+    out, cur = [], ""
+    for s_ in sents:
+        if cur and len(re.sub(r"<[^>]+>", "", cur + " " + s_)) > limit * 0.6:
+            out.append(cur)
+            cur = s_
+        else:
+            cur = (cur + " " + s_).strip()
+    if cur:
+        out.append(cur)
+    return "\n".join(f"<p>{x}</p>" for x in out)
+
+
+def polish(html_text: str) -> str:
+    """Правила дочитывания Дзена (см. навык clientradar-blog, раздел «Дзен: клики и дочитывания»):
+    без блока FAQ (он повторяет статью, и до конца не доходят), методика — одной строкой
+    в самом конце перед ссылкой на бота, длинные абзацы порезаны, сноски «*» — обычным текстом."""
+    lines = html_text.strip().split("\n")
+    bot = lines[-1]
+    body = "\n".join(lines[:-1])
+    body = re.sub(r"<h2>Частые вопросы</h2>.*$", "", body, flags=re.S).rstrip()
+    meth = re.findall(r"^<p><i>Методика.*?</p>$", body, flags=re.M)
+    body = re.sub(r"^<p><i>Методика.*?</p>\n?", "", body, flags=re.M)
+    body = re.sub(r"<p>\\?\*\s*", "<p>", body)
+    body = re.sub(r"<p>.*?</p>", lambda m: split_long(m.group(0)), body)
+    return "\n".join([body, *meth, bot]) + "\n"
+
+
 def main():
+    if sys.argv[1] == "--polish":  # python scripts/make_dzen.py --polish dzen/<файл>.html …
+        for f in sys.argv[2:]:
+            p = Path(f)
+            p.write_text(polish(p.read_text(encoding="utf-8")), encoding="utf-8")
+            print("отполировано:", p.name)
+        return
     slug, date, title, intro, outro = sys.argv[1:6]
     text = (ROOT / "src/content/blog" / f"{slug}.md").read_text(encoding="utf-8")
     _, front, body = text.split("---", 2)
@@ -122,14 +166,14 @@ def main():
         f"<p>{inline(intro)}</p>",
         body_to_html(body),
     ]
-    faq = parse_faq(front)
+    faq = parse_faq(front) if "--faq" in sys.argv else []  # в Дзене FAQ по умолчанию не нужен
     if faq:
         parts.append("<h2>Частые вопросы</h2>")
         for q, a in faq:
             parts.append(f"<p><b>{inline(q)}</b></p>\n<p>{inline(a)}</p>")
     parts.append("<p>" + inline(outro).replace("{bot}", f'<a href="{BOT}">бот ClientRadar</a>') + "</p>")
     out = ROOT / "dzen" / f"{date}-{slug}.html"
-    out.write_text("\n".join(parts) + "\n", encoding="utf-8")
+    out.write_text(polish("\n".join(parts)), encoding="utf-8")
     words = len(re.sub(r"<[^>]+>", " ", "\n".join(parts)).split())
     print(f"{out.name}: {words} слов")
 
