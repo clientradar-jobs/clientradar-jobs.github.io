@@ -3,14 +3,14 @@
 Запуск из папки сайта:  python scripts/make_covers.py [--force]
 
 Если для статьи есть запись в covers-src/covers.json и фото covers-src/<slug>.jpg,
-делается обложка «живое фото + крупный крючок» (так в Дзене кликают лучше, чем
-фирменный текст на чёрном фоне):
-  public/covers/<slug>.jpg  — 1200×630, картинка для соцсетей на сайте (с маленьким логотипом);
-  public/covers/dzen/<slug>.jpg — 1280×720, обложка для Дзена (без логотипа: бренд в ленте режет клики).
-Без записи в covers.json — старая текстовая обложка (запасной вариант).
+обложка — чистое живое фото, БЕЗ текста, плашек и логотипа (так у популярных статей
+в Дзене; кликабельность делает заголовок):
+  public/covers/<slug>.jpg  — 1200×630, картинка статьи и для соцсетей на сайте;
+  public/covers/dzen/<slug>.jpg — 1280×720, обложка для Дзена.
+Без записи в covers.json — старая текстовая обложка (только запасной вариант, не использовать).
 
-Правила крючка (hook): 2–4 слова, не повторяет заголовок, лучше цифра из статьи.
-sub — одна короткая строка, только реальные данные. side — сторона текста, где на фото нет лица.
+Фото: люди славянской/европейской внешности, как читатели блога (не чернокожие),
+яркое, горизонтальное, с ноутбуком/телефоном и понятной эмоцией.
 """
 import json
 import re
@@ -62,59 +62,13 @@ def fill_crop(im, w, h, focus_x=0.5):
     return im.crop((x, y, x + w, y + h))
 
 
-def photo_cover(cfg, photo: Path, w: int, h: int, logo: bool):
-    side = cfg.get("side", "left")
-    im = fill_crop(Image.open(photo).convert("RGB"), w, h, 0.5)
-    # затемнение со стороны текста, чтобы надпись читалась, а лицо оставалось ярким
-    grad = Image.new("L", (w, 1))
-    for x in range(w):
-        t = x / w if side == "right" else 1 - x / w
-        grad.putpixel((x, 0), int(205 * max(0.0, min(1.0, (t - 0.25) / 0.55)) ** 1.3))
-    grad = grad.resize((w, h))
-    im = Image.composite(Image.new("RGB", (w, h), (8, 8, 10)), im, grad)
-    d = ImageDraw.Draw(im)
+def photo_cover(cfg, photo: Path, w: int, h: int, logo: bool = False):
+    """Чистое фото без надписей, плашек и логотипа (с 20.12.2026).
 
-    k = w / 1200
-    pad = round(70 * k)
-    box_w = round(w * 0.56)
-    x0 = pad if side == "left" else w - pad - box_w
-    # крючок: чёрный текст на жёлтых плашках, по строкам
-    size = round(92 * k)
-    while True:
-        fb = font(FONT_BB, size)
-        lines = wrap(d, cfg["hook"], fb, box_w - round(36 * k))
-        if len(lines) <= 3 or size < 50 * k:
-            break
-        size -= round(4 * k) or 1
-    lh = round(size * 1.18)
-    fs = font(FONT_B, round(40 * k))
-    total = len(lines) * lh + (round(70 * k) if cfg.get("sub") else 0)
-    y = (h - total) // 2 - round(10 * k)
-    for ln in lines:
-        tw = d.textlength(ln, font=fb)
-        bx = x0 if side == "left" else x0 + box_w - tw - round(36 * k)
-        d.rounded_rectangle((bx, y + round(4 * k), bx + tw + round(36 * k), y + lh - round(2 * k)),
-                            radius=round(10 * k), fill=Y)
-        d.text((bx + round(18 * k), y + lh // 2 + round(1 * k)), ln, font=fb, fill=(12, 12, 12), anchor="lm")
-        y += lh
-    if cfg.get("sub"):
-        sub = cfg["sub"]
-        sw = d.textlength(sub, font=fs)
-        sx = x0 + 4 if side == "left" else x0 + box_w - sw - 4
-        sh = Image.new("L", im.size, 0)
-        ImageDraw.Draw(sh).text((sx, y + round(22 * k)), sub, font=fs, fill=255)
-        sh = sh.filter(ImageFilter.GaussianBlur(4))
-        im.paste((0, 0, 0), (0, 0), sh)
-        d = ImageDraw.Draw(im)
-        d.text((sx, y + round(20 * k)), sub, font=fs, fill=(255, 255, 255))
-    if logo and LOGO.exists():
-        s = round(44 * k)
-        lg = Image.open(LOGO).convert("RGBA").resize((s, s))
-        lx = pad if side == "left" else w - pad - s - round(150 * k)
-        im.paste(lg, (lx, h - pad - s + round(20 * k)), lg)
-        d.text((lx + s + round(12 * k), h - pad + round(20 * k) - s // 2), "ClientRadar",
-               font=font(FONT_B, round(26 * k)), fill=INK, anchor="lm")
-    return im
+    Кликабельность делает заголовок статьи, картинка только привлекает взгляд.
+    cfg["focus_x"] (0..1, по умолчанию 0.5) — куда сдвинуть кадр по горизонтали.
+    """
+    return fill_crop(Image.open(photo).convert("RGB"), w, h, float(cfg.get("focus_x", 0.5)))
 
 
 def text_cover(title: str, out: Path):
